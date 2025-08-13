@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container">
+  <h2 class="section-title">Nuevo reclamo</h2>
+
+  <form class="form-card" method="POST"
+        action="{{ url_for('main.crear_reporte') }}"
+        id="form-reporte"
+        style="display:grid;gap:8px">
+
+    {% if session.get('correo') %}
+      <div class="hint text-sm">Se notificará a {{ session.get('correo') }}</div>
+    {% endif %}
+
+    <input type="email" id="correo" name="correo" placeholder="Correo"
+       value="{{ session.get('correo') or '' }}"
+        {% if session.get('correo') %}readonly{% endif %}>
+
+
+
+
+           
+    <label for="categoria">Categoría <small class="hint">podés dejar “Auto (IA)”</small></label>
+    <select id="categoria" name="categoria">
+      <option value="auto" selected>Auto (decidir después con IA)</option>
+    </select>
+
+    <label for="descripcion">Descripción <small class="hint">Sin energia electrica</small></label>
+    <textarea id="descripcion" name="descripcion" placeholder="Descripción del reclamo"
+              maxlength="280" required></textarea>
+    <div class="muted"><span id="desc-count">0</span>/280</div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" id="btn-ubicacion" class="btn">Usar mi ubicación</button>
+      <span id="ubicacion-estado" class="chip">Sin ubicación aún</span>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <input type="number" name="latitud" id="latitud" placeholder="Latitud (manual)" step="0.000001" inputmode="decimal">
+      <input type="number" name="longitud" id="longitud" placeholder="Longitud (manual)" step="0.000001" inputmode="decimal">
+    </div>
+
+    <input type="hidden" name="ciudad" id="ciudad">
+
+    <button type="submit" class="btn">Guardar</button>
+  </form>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const btn  = document.getElementById("btn-ubicacion");
+  const latI = document.getElementById("latitud");
+  const lngI = document.getElementById("longitud");
+  const chip = document.getElementById("ubicacion-estado");
+
+  if (!btn || !latI || !lngI || !chip) return;
+
+  btn.addEventListener('click', () => {
+    if (!navigator.geolocation){
+      chip.textContent = "Geolocalización no soportada";
+      return;
+    }
+    chip.textContent = "Buscando…";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      latI.value = pos.coords.latitude.toFixed(6);
+      lngI.value = pos.coords.longitude.toFixed(6);
+      chip.textContent = "Ubicación lista ✔";
+      chip.classList.add("chip-ok");
+    }, () => {
+      chip.textContent = "No se pudo obtener (cargá lat/long manual)";
+      chip.classList.remove("chip-ok");
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+});
+</script>
+{% endblock %}
+{% endblock %}
+
+
+

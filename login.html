@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RECLAMA PARAGUAY</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-y: auto;
+    }
+
+    .background {
+      background-image: url("{{ url_for('static', filename='/imagenes/backg.png') }}");
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.5) blur(2px);
+      height: 100%;
+      width: 100%;
+      position: fixed;
+      z-index: -1;
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      padding: 40px;
+      max-width: 600px;
+      margin: 120px auto;
+      text-align: center;
+      color: #000;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    .login-container h1 {
+      margin-bottom: 20px;
+      font-size: 2em;
+    }
+
+    .login-container h2 {
+      margin-bottom: 25px;
+      font-size: 1.8em;
+      color: #000;
+    }
+
+    .login-container input {
+      width: 90%;
+      padding: 12px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 8px;
+      background-color: rgba(255,255,255,0.8);
+      color: #000;
+      font-size: 1em;
+    }
+
+    .login-container input::placeholder {
+      color: #555;
+    }
+
+    .login-container button {
+      width: 95%;
+      padding: 12px;
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .login-container button:hover {
+      background-color: #0077cc;
+    }
+
+    .links {
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .links a {
+      color: #000;
+      text-decoration: underline;
+      font-size: 0.95em;
+      transition: color 0.3s ease;
+    }
+
+    .links a:hover {
+      color: #0077cc;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background"></div>
+
+  <div class="login-container">
+    <h1>RECLAMÁ PARAGUAY</h1>
+
+    <!-- Login Form -->
+    <div id="loginSection">
+      <h2>Iniciar Sesión</h2>
+      <form method="POST" action="{{ url_for('main.validar') }}">
+        <input type="text" name="usuario" placeholder="Usuario">
+        <input type="password" name="contraseña" placeholder="Contraseña">
+        <button type="submit">Ingresar</button>
+      </form>
+
+      <div class="links">
+        <a href="#" onclick="toggleForm()">Crear usuario</a>
+        <a href="#" onclick="mostrarSobreNosotros()">Sobre Nosotros</a>
+        <a href="https://www.essap.com.py/" target="_blank">Ir a ESSAP</a>
+        <a href="https://www.ande.gov.py/" target="_blank">Ir a ANDE</a>
+      </div>
+    </div>
+
+    <!-- Create User Form -->
+    <div id="createUserSection" style="display: none;">
+      <h2>Crear Usuario</h2>
+      <form id="createUserForm" action="/registrar" method="POST">
+        <input type="text" name="nombre" placeholder="Nombre de usuario" required />
+        <input type="email" name="correo" placeholder="Correo electrónico" required />
+        <input type="password" name="contraseña" placeholder="Contraseña" required />
+        <button type="submit">Registrarse</button>
+      </form>
+
+      <div class="links">
+        <a href="#" onclick="toggleForm()">¿Ya tienes una cuenta?</a>
+        <a href="#" onclick="mostrarSobreNosotros()">Sobre Nosotros</a>
+        <a href="https://www.essap.com.py/" target="_blank">Ir a ESSAP</a>
+        <a href="https://www.ande.gov.py/" target="_blank">Ir a ANDE</a>
+      </div>
+    </div>
+
+    <!-- Sobre Nosotros Section -->
+    <div id="sobreNosotrosSection" style="display: none;">
+      <h2>Sobre Nosotros</h2>
+      <p><strong>Reclamá Paraguay</strong> es una plataforma digital creada para que la ciudadanía pueda reportar reclamos sobre servicios públicos, infraestructura urbana y problemas comunitarios.</p>
+      <p>Buscamos fomentar la participación ciudadana, la transparencia institucional y el seguimiento visual de cada reclamo mediante mapas interactivos y estadísticas por ciudad y categoría.</p>
+      <p>Inspirados en los colores patrios y el orgullo nacional, ofrecemos una experiencia moderna, segura y accesible para todos los paraguayos.</p>
+      <p style="text-align:center; font-weight:bold;">Tu reclamo no se pierde. Tu voz construye.</p>
+
+      <div class="links">
+        <a href="#" onclick="mostrarLogin()">Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleForm() {
+      const login = document.getElementById('loginSection');
+      const create = document.getElementById('createUserSection');
+      const sobre = document.getElementById('sobreNosotrosSection');
+
+      login.style.display = login.style.display === 'none' ? 'block' : 'none';
+      create.style.display = create.style.display === 'none' ? 'block' : 'none';
+      sobre.style.display = 'none';
+    }
+
+    function mostrarSobreNosotros() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('createUserSection').style.display = 'none';
+      document.getElementById('sobreNosotrosSection').style.display = 'block';
+    }
+
+    function mostrarLogin() {
+      document.getElementById('loginSection').style.display = 'block';
+      document.getElementById('createUserSection').style.display = 'none';
+      document.getElementById('sobreNosotrosSection').style.display = 'none';
+    }
+  </script>
+
+  </button>
+</body>
+</html>

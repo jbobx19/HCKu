@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reportes por ciudad</h2>
+
+<!-- Filtros -->
+<form method="GET" action="{{ url_for('main.dashboard') }}" style="display:flex; gap:8px; align-items:end; flex-wrap:wrap; margin-bottom:10px;">
+  <div>
+    <label>Ciudad</label><br>
+    <select name="ciudad">
+      <option value="">Todas</option>
+      {% for c in ciudades %}
+        <option value="{{ c }}" {{ 'selected' if c == filtro_ciudad else '' }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label>Categoría</label><br>
+    <select name="categoria">
+      <option value="">Todas</option>
+      <option value="Luz"  {{ 'selected' if filtro_categoria == 'Luz' else '' }}>Luz</option>
+      <option value="Agua" {{ 'selected' if filtro_categoria == 'Agua' else '' }}>Agua</option>
+    </select>
+  </div>
+
+  <button type="submit">Aplicar</button>
+</form>
+
+<!-- Tabla acumulada -->
+<table border="1" cellspacing="0" cellpadding="6">
+  <thead>
+    <tr>
+      <th>Ciudad</th>
+      <th>Total</th>
+      <th>Luz</th>
+      <th>Agua</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% if acumulado %}
+      {% for row in acumulado %}
+        <tr>
+          <td>{{ row.ciudad }}</td>
+          <td>{{ row.total or 0 }}</td>
+          <td>{{ row.luz or 0 }}</td>
+          <td>{{ row.agua or 0 }}</td>
+        </tr>
+      {% endfor %}
+    {% else %}
+      <tr><td colspan="4">Sin datos para los filtros seleccionados.</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+
+<hr>
+
+<h3>Mapa filtrado</h3>
+<div id="mapDash" style="height:420px; border:1px solid #ddd;"></div>
+
+<script>
+  // Construyo la URL del API con los mismos filtros del form
+  const params = new URLSearchParams();
+  {% if filtro_ciudad %} params.set('ciudad', '{{ filtro_ciudad }}'); {% endif %}
+  {% if filtro_categoria %} params.set('categoria', '{{ filtro_categoria }}'); {% endif %}
+
+  const apiUrl = params.toString()
+      ? `{{ url_for('main.api_reportes') }}?${params.toString()}`
+      : `{{ url_for('main.api_reportes') }}`;
+
+  // Mapa
+  const map = L.map('mapDash').setView([-25.3, -57.6], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+  // Íconos por categoría (colores distintos)
+  const iconLuz = L.divIcon({ className: 'pin pin-luz', html: '⚡', iconSize: [24,24], iconAnchor: [12,24] });
+  const iconAgua = L.divIcon({ className: 'pin pin-agua', html: '💧', iconSize: [24,24], iconAnchor: [12,24] });
+  const iconDes = L.divIcon({ className: 'pin pin-des',  html: '•',  iconSize: [24,24], iconAnchor: [12,24] });
+
+  fetch(apiUrl)
+    .then(r => r.json())
+    .then(data => {
+      (data || []).forEach(p => {
+        const icon = p.categoria === 'Luz' ? iconLuz : (p.categoria === 'Agua' ? iconAgua : iconDes);
+        const m = L.marker([p.latitud, p.longitud], { icon }).addTo(map);
+        m.bindPopup(`<strong>${p.categoria || '(sin categoría)'}</strong><br>${p.descripcion}<br><em>${p.ciudad}</em>`);
+      });
+    })
+    .catch(console.error);
+</script>
+
+<style>
+  /* Unos estilos simples para diferenciar */
+  .pin.pin-luz  { color: black; text-align:center; line-height:24px; }
+  .pin.pin-agua { color: black; text-align:center; line-height:24px; }
+  .pin.pin-des  { color: black; text-align:center; line-height:24px; }
+</style>
+{% endblock %}

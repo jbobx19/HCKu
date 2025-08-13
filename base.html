@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reclamos Ciudadanos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+<!-- Header moderno -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <i data-lucide="map-pin" class="logo-icon"></i>
+          <span class="logo-text">Reclamos Ciudadanos</span>
+        </div>
+        <nav class="nav">
+          <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}nav-link-active{% endif %}">
+            <i data-lucide="home" class="nav-icon"></i>
+            <span>Nuevo Reclamo</span>
+          </a>
+          <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if request.endpoint == 'main.dashboard' %}nav-link-active{% endif %}">
+            <i data-lucide="bar-chart-3" class="nav-icon"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="{{ url_for('main.salir') }}" class="nav-link">
+            <i data-lucide="log-out" class="nav-icon"></i>
+            <span>Salir</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width:900px;margin:10px auto;">
+        {% for cat, msg in messages %}
+          <div style="padding:8px;margin:6px 0;border:1px solid #ddd;">
+            <strong>{{ cat|title }}:</strong> {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="main;">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/geo.js') }}" defer></script>
+    <script>
+    // Inicializar iconos de Lucide
+    lucide.createIcons();
+  </script>
+  
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+
